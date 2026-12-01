@@ -248,3 +248,14 @@ div.mat-expansion-panel-body.ng-tns-c146-2 {
     font-size: 16px;
     height: 45px;
 }
+
+// Nächste Gebetsschichten: Hintergrund der Liste/Items transparent,
+// damit sie (v.a. im Dark-Mode) die Farbe des umgebenden Panels übernehmen
+ion-list.nextprayer-list {
+    background: transparent;
+    --ion-item-background: transparent;
+}
+
+ion-list.nextprayer-list ion-item.nextprayer {
+    --background: transparent;
+}

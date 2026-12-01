@@ -91,7 +91,7 @@
         <ion-icon *ngIf="nextprayer.expanded" name="close"></ion-icon>
       </mat-expansion-panel-header>
       <ng-template matExpansionPanelContent>
-        <ion-list>
+        <ion-list class="nextprayer-list">
           <ion-item-sliding *ngFor = "let item of items | slice:1">
             <ion-item class="nextprayer">{{item.time}}&nbsp;
             {{item.format}}&nbsp;({{item.person}})&nbsp;{{item.note}}

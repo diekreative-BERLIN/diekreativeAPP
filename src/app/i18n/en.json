@@ -297,8 +297,8 @@
     "H": {
       "V204": {
         "DATE": "November 2026",
-        "TITLE": "V2.04",
-        "TEXT": "The door opener has a new security feature: the door can now only be operated on-site within a certain radius. To use this feature, location services must be enabled for the app, or the app must be connected to the guest Wi-Fi network at the prayer house. The app now allows users to select their campus location to view the corresponding events. Our course platform has been integrated into the app with automatic login for registered users. The app is now also available in English (may be changed in the settings)."
+        "TITLE": "V3.00",
+        "TEXT": "Major Update. The door opener has a new security feature: the door can now only be operated on-site within a certain radius. To use this feature, location services must be enabled for the app, or the app must be connected to the guest Wi-Fi network at the prayer house. The app now allows users to select their campus location to view the corresponding events. Our course platform has been integrated into the app with automatic login for registered users. The app is now also available in English and supports dark-mode (may be changed in the settings)."
       },
       "V203": {
         "DATE": "Summer 2026",
