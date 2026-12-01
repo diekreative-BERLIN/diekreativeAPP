@@ -114,9 +114,9 @@ export class ItemslidePage implements OnInit {
 
   releaseItem(item,sessID,repeatID,startdate,enddate,format,person){
     console.log("repeatid="+repeatID);
-    if(repeatID=="") {
-      alert(this.translate.instant('TUN.CANT_RELEASE', { format }))
-    } else {
+    // auch Einzeltermine (z.B. schon einmal uebernommene Schichten) koennen freigegeben werden;
+    // die API macht die Schicht dann in tun_springer wieder frei
+    {
       console.log('gib Schicht mit ID='+sessID+' frei!');
       this.popover.create({component:TunReleasePage,
             componentProps: {
