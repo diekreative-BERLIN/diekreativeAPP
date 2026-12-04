@@ -63,19 +63,4 @@ export class MinistryteamPage implements OnInit {
     });
   }
 
-  /*
-//TODO: Temp Test
-  async initialisire_hier() {
-    console.log('in init');
-    await AudioPlayer.create({
-      audioId: 'my-audio',
-      audioSource: 'https://example.com/audio.mp3',
-      useForNotification: true,
-      friendlyTitle: 'meine Audio Datei'
-    });
-    this.isInit = true;
-  }
-*/
-
-  
 }
