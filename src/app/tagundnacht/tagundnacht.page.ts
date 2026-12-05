@@ -9,7 +9,8 @@ import { ChurchapiService } from '../connectors/churchapi.service';
 import {  AfterViewChecked } from '@angular/core';
 import { Network } from '@capacitor/network';
 import { interval } from 'rxjs';
-import { ViewDidEnter } from '@ionic/angular';
+import { ViewDidEnter, ViewDidLeave } from '@ionic/angular';
+import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -18,7 +19,8 @@ import { ViewDidEnter } from '@ionic/angular';
   styleUrls: ['./tagundnacht.page.scss'],
   encapsulation: ViewEncapsulation.None
 })
-export class TagundnachtPage implements ViewDidEnter{
+export class TagundnachtPage implements ViewDidEnter, ViewDidLeave{
+  private refreshSub?: Subscription;
   items:any[];
   WeekTopics:any;
   PersecutedTopic:any;
@@ -48,36 +50,50 @@ export class TagundnachtPage implements ViewDidEnter{
   }
 
   ionViewDidEnter(){
+    if(this.userState.isOnline){
+      this.accordion.closeAll();
+    }
+    this.loadData();
+    // Nur ein Intervall gleichzeitig – sonst stapeln sich bei jedem Betreten der Seite weitere Timer
+    this.refreshSub?.unsubscribe();
+    this.refreshSub = interval(60000).subscribe(()=>{
       if(this.userState.isOnline){
         this.accordion.closeAll();
-        this.churchtools.getGebetsschichten(5,null,'').then((result)=>{
-          console.log("TEST"+JSON.stringify(result.data));
-          this.items = result.data;
-          console.log("Count");
-        })
-        this.churchtools.getTopicWeek().then((result)=>{
-          console.log('week topic result'+JSON.stringify(result));
-          this.WeekTopics = result;
-        })
-        this.churchtools.getTopicPersecuted().then((result)=>{
-          this.PersecutedTopic = result.data;
-        })
       }
-    interval(60000).subscribe(()=>{
-      if(this.userState.isOnline){
-        this.accordion.closeAll();
-        this.churchtools.getGebetsschichten(5,null,'').then((result)=>{
-          console.log(JSON.stringify(result.data));
-          this.items = JSON.parse(result.data);
-        })
-        this.churchtools.getTopicWeek().then((result)=>{
-          console.log('week topic result'+JSON.stringify(result));
-          this.WeekTopics = result;
-        })
-        this.churchtools.getTopicPersecuted().then((result)=>{
-          this.PersecutedTopic = result.data;
-        })
-      }});
+      this.loadData();
+    });
+  }
+
+  ionViewDidLeave(){
+    this.refreshSub?.unsubscribe();
+    this.refreshSub = undefined;
+  }
+
+  async doRefresh(event){
+    try {
+      await this.loadData();
+    } finally {
+      event?.target?.complete();
+    }
+  }
+
+  private async loadData(){
+    if(!this.userState.isOnline){
+      return;
+    }
+    const logError = (e: any) => console.log('TagUndNacht laden fehlgeschlagen', e);
+    await Promise.all([
+      this.churchtools.getGebetsschichten(5,null,'').then((result)=>{
+        // CapacitorHttp liefert je nach Content-Type schon ein Objekt oder noch einen String
+        this.items = typeof result.data === 'string' ? JSON.parse(result.data) : result.data;
+      }).catch(logError),
+      this.churchtools.getTopicWeek().then((result)=>{
+        this.WeekTopics = result;
+      }).catch(logError),
+      this.churchtools.getTopicPersecuted().then((result)=>{
+        this.PersecutedTopic = result.data;
+      }).catch(logError)
+    ]);
   }
 
   

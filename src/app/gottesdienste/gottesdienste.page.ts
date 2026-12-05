@@ -903,13 +903,16 @@ private isEmpty(obj) {
     this.openModal(this.translate.instant('GODI.YT_TITLE'), this.translate.instant('GODI.YT_TEXT'), false);
   }
 
-  doRefresh(event) {
+  async doRefresh(event) {
     console.log('Refresh...');
-    if (event) {
-      this.ionViewDidEnter();
-      event.target.complete();
+    // Zeitstempel zurücksetzen, damit setUpThings() die Infos neu vom Server liest
+    // (sonst wird nur einmal pro Tag geladen und der Swipe bewirkt nichts)
+    this.AppPageGodiTimestamp = 12345;
+    try {
+      await this.ionViewDidEnter();
+    } finally {
+      event?.target?.complete();
     }
-     
   }
 
   //temp

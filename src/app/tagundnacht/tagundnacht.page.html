@@ -2,6 +2,15 @@
 
 <ion-content>
 
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)" pullMin="100" pullMax="200">
+    <ion-refresher-content
+      pullingIcon="arrow-down-outline"
+      [pullingText]="'COMMON.PULL_TO_REFRESH' | translate"
+      refreshingSpinner="circular"
+      [refreshingText]="'COMMON.REFRESHING' | translate">
+    </ion-refresher-content>
+  </ion-refresher>
+
     <div class="tagundnacht-title" style="background-color: #fff;">
       <ion-label class="header-label">TAGUNDNACHT</ion-label>
 </div>
