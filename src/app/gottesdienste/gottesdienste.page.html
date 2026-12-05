@@ -28,9 +28,7 @@
           <ion-card-title class="gd-date">{{AppPageGodiInfoDate}}, {{AppPageGodiInfo}}</ion-card-title>
         </ion-card-header>
       
-        <ion-card-content>
-          {{AppPageGodiInfotext}}
-        </ion-card-content>
+        <ion-card-content [innerHTML]="AppPageGodiInfotextHtml"></ion-card-content>
       </ion-card>
   </div>
 
@@ -40,9 +38,7 @@
         <ion-card-title class="gd-date">{{ 'GODI.TODAY' | translate }}, {{AppPageGodiInfo}}</ion-card-title>
       </ion-card-header>
     
-      <ion-card-content>
-        {{AppPageGodiInfotext}}
-      </ion-card-content>
+      <ion-card-content [innerHTML]="AppPageGodiInfotextHtml"></ion-card-content>
     </ion-card>
   </div>
 
@@ -61,9 +57,7 @@
         <!-- ng-template matExpansionPanelContent -->
           <ion-buttons>
             <ion-grid>
-              <ion-row class="godi-info" (click)="showGoDiDetails(0)">
-                {{AppPageGodiInfotext}}
-              </ion-row>
+              <ion-row class="godi-info" (click)="showGoDiDetails(0)"><div [innerHTML]="AppPageGodiInfotextHtml"></div></ion-row>
               <ion-row *ngIf="(AppPageGodiQRcheckin && AppPageGoDiQRcheckinCode != 'false')">
                 <ion-button (click)="checkin()" class="qr-button">
                   <ion-icon name="qr-code-outline"></ion-icon>
@@ -151,9 +145,7 @@
         </mat-expansion-panel-header>
           <ion-buttons>
             <ion-grid>
-              <ion-row class="godi-info" (click)="showGoDiDetails(0)">
-                {{AppPageGodiInfotext}}
-              </ion-row>
+              <ion-row class="godi-info" (click)="showGoDiDetails(0)"><div [innerHTML]="AppPageGodiInfotextHtml"></div></ion-row>
               <ion-row>
                 <ion-button (click)="checkin()" class="qr-button">
                   <ion-icon name="qr-code-outline"></ion-icon>

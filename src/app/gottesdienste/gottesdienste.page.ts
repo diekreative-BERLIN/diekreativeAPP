@@ -28,6 +28,7 @@ import { Filesystem, Directory } from '@capacitor/filesystem';
 import { DefaultSystemBrowserOptions, InAppBrowser } from '@capacitor/inappbrowser';
 import { UserstateService } from '../userstate.service';
 import { CampusService } from '../campus.service';
+import { formatNotesToHtml } from '../utils/notes-format';
 
 //download file withouth FileTransfer - https://stackoverflow.com/questions/61892608/how-to-download-file-from-url-in-ionic-5-without-using-filetransfer
 //14.07.23: did not work - deactivate again
@@ -84,6 +85,10 @@ export class GottesdienstePage {
   /** Kalender, aus dem die gespeicherten Gottesdienst-Infos stammen (Standortwechsel -> neu laden) */
   AppPageGodiKalender: number = null;
   AppPageGodiInfotext = "";
+  /** Infotext mit aufgelöster ChurchTools-Formatierung (Markdown/HTML) für die Anzeige */
+  get AppPageGodiInfotextHtml(): string {
+    return formatNotesToHtml(this.AppPageGodiInfotext);
+  }
   //nov '22 -> no more qr checkin needed -> deactivated!
   //AppPageGodiQRcheckin = true;
   AppPageGodiQRcheckin = false;
@@ -746,17 +751,17 @@ private isEmpty(obj) {
 
   showGoDiDetails(infoQR) {
     //replace('\n\r', '<br/>').replace('\n', '<br/>').replace('\r', '<br/>')
-    let message = this.AppPageGodiInfotext;
+    let message = formatNotesToHtml(this.AppPageGodiInfotext);
     if (infoQR && this.AppPageGodiQRcheckin) {
       const zeit = this.momentjs( this.AppPageGodiEvntStart ).subtract(this.checkinActivateSpan, 'hours').format(this.translate.instant('GODI.QR_TIME_FORMAT'));
-      message = message+'\n\n'+this.translate.instant('GODI.QR_AVAILABLE_FROM', { zeit });
+      message = message+'<br/><br/>'+formatNotesToHtml(this.translate.instant('GODI.QR_AVAILABLE_FROM', { zeit }));
     }
     //alert(message);
     
     this.alertController.create({
       header: this.translate.instant('GODI.INFO'),
       //cssClass:'alert-class',
-      message: message.replace('\n', '<br/>'),
+      message: message,
       buttons: [
         {
           text: 'Ok'
