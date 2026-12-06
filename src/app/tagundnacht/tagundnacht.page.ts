@@ -69,7 +69,10 @@ export class TagundnachtPage implements ViewDidEnter, ViewDidLeave{
     this.refreshSub = undefined;
   }
 
-  async doRefresh(event){
+  async doRefresh(event) {
+    if (await this.userState.refreshOfflineAbbrechen(event)) {
+      return;
+    }
     try {
       await this.loadData();
     } finally {

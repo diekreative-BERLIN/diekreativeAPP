@@ -28,7 +28,7 @@ export class ItemslidePage implements OnInit {
   constructor(
     public navCtrl: NavController,
     private popover:PopoverController,
-    private userstate:UserstateService,
+    public userstate:UserstateService,
     private churchtools:ChurchapiService,
     private platform: Platform,
     private router: Router,
@@ -51,6 +51,9 @@ export class ItemslidePage implements OnInit {
   }
 
   async doRefresh(event) {
+    if (await this.userstate.refreshOfflineAbbrechen(event)) {
+      return;
+    }
     if (event) {
       console.log('re-read Gebetsschichten');
       

@@ -2,7 +2,7 @@
   "COMMON": {
     "PULL_TO_REFRESH": "pull to refresh",
     "REFRESHING": "refreshing...",
-    "REFRESH_ONLINE_ONLY": "Refreshing only works online",
+    "OFFLINE_NO_REFRESH": "App is offline, cannot refresh",
     "BACK": "back",
     "OK": "OK",
     "CANCEL": "Cancel",

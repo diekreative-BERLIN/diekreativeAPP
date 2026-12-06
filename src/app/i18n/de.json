@@ -2,7 +2,7 @@
   "COMMON": {
     "PULL_TO_REFRESH": "ziehen zum Aktualisieren",
     "REFRESHING": "es wird aktualisiert...",
-    "REFRESH_ONLINE_ONLY": "Aktualisierung geht nur online",
+    "OFFLINE_NO_REFRESH": "App ist offline, es kann nicht aktualisiert werden",
     "BACK": "zurück",
     "OK": "OK",
     "CANCEL": "Abbrechen",

@@ -1,3 +1,4 @@
+import { UserstateService } from '../userstate.service';
 import { Component, ViewEncapsulation } from '@angular/core';
 import { NavController } from "@ionic/angular";
 import { Router } from '@angular/router';
@@ -21,7 +22,8 @@ export class TunTakewatchesPage {
     public navCtrl: NavController,
     private churchtools:ChurchapiService,
     private router: Router,
-    private popover:PopoverController
+    private popover:PopoverController,
+    public userState: UserstateService
   ) {  }
 
   ionViewWillEnter(){
@@ -69,6 +71,9 @@ export class TunTakewatchesPage {
   }
 
   async doRefresh(event) {
+    if (await this.userState.refreshOfflineAbbrechen(event)) {
+      return;
+    }
     if (event) {
       console.log('re-read freie Schichten');
       

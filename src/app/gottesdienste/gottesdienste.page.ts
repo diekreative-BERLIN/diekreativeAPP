@@ -1,5 +1,5 @@
 import { TranslateService } from '@ngx-translate/core';
-import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, OnDestroy, ViewChild, ViewEncapsulation } from '@angular/core';
 import { MatAccordion } from '@angular/material/expansion';
 import { Router } from '@angular/router';
 import { AlertController, ModalController } from '@ionic/angular';
@@ -28,6 +28,8 @@ import { Filesystem, Directory } from '@capacitor/filesystem';
 import { DefaultSystemBrowserOptions, InAppBrowser } from '@capacitor/inappbrowser';
 import { UserstateService } from '../userstate.service';
 import { CampusService } from '../campus.service';
+import { Network } from '@capacitor/network';
+import { PluginListenerHandle } from '@capacitor/core';
 import { formatNotesToHtml } from '../utils/notes-format';
 
 //download file withouth FileTransfer - https://stackoverflow.com/questions/61892608/how-to-download-file-from-url-in-ionic-5-without-using-filetransfer
@@ -42,7 +44,7 @@ const MEDIA_FOLDER_NAME = 'temp_files';
   styleUrls: ['./gottesdienste.page.scss'],
   encapsulation: ViewEncapsulation.None
 })
-export class GottesdienstePage {
+export class GottesdienstePage implements OnDestroy {
   //use of moment.js library
   momentjs: any = moment;
   timeout;
@@ -95,6 +97,9 @@ export class GottesdienstePage {
 
   AppPageGoDiQRcheckinCode = "false";
 
+  private pendingGoDiLoad?: Promise<void>;
+  private networkListener?: PluginListenerHandle;
+
   /**
    * Livestream (YouTube) und Übersetzung (Zoom/LiveVoice) gibt es nur für den Hauptcampus (Motorwerk),
    * von dort wird gestreamt. Die anderen Campusse zeigen den Stream per Beamer -> dort nur das Skript.
@@ -117,6 +122,15 @@ export class GottesdienstePage {
     private campus: CampusService
     //private nativeHTTP: HTTP
   ) {
+    // Wieder online (z.B. Flugmodus aus): Gottesdienst-Infos neu laden, falls sie offline nicht geladen werden konnten
+    Network.addListener('networkStatusChange', (status) => {
+      if (status.connected) {
+        console.log('wieder online -> Gottesdienst-Infos neu laden');
+        this.AppPageGodiTimestamp = 12345;
+        this.setUpThings();
+      }
+    }).then((handle) => this.networkListener = handle);
+
     platform.ready().then(async () => {
 
       console.log('platform is ready -> we are at START..');
@@ -360,9 +374,9 @@ async checkin(){
   }
 
   //read GoDi Events within next 7 days
-  public getNextGoDiEvents(readNextDay) {
+  public getNextGoDiEvents(readNextDay): Promise<void> {
     const kalenderId = this.campus.godiKalenderId;
-    this.churchtools.getNextGoDiEvents(kalenderId).then((result)=>{
+    this.pendingGoDiLoad = this.churchtools.getNextGoDiEvents(kalenderId).then((result)=>{
       console.log('nextGoDi Services Kalender '+kalenderId+' (readNextDay? '+readNextDay+'): ' + result.data);
       if (!Array.isArray(result.data) || result.data.length == 0) {
         console.log('keine Gottesdienste im Kalender '+kalenderId+' gefunden');
@@ -394,7 +408,15 @@ async checkin(){
   console.log('infos nun da??? '+this.AppPageGodiInfotext);
       //todo: muss aber bei QR Code nochmal gespeichert werden..
       this.saveGoDiInfo();
+      // Zustand (heute / läuft / vorbei) mit den neuen Daten neu berechnen –
+      // setUpThings() hat ihn vorher noch mit den alten Daten bestimmt
+      this.setUpThings();
+    }).catch((error)=>{
+      // z.B. offline: nicht als "heute gelesen" markieren, damit beim nächsten Mal neu geladen wird
+      console.log('getNextGoDiEvents fehlgeschlagen', error);
+      this.AppPageGodiTimestamp = 12345;
     });
+    return this.pendingGoDiLoad;
   }
 
   //read details for Event - especially if event has qr checkin code activated
@@ -820,6 +842,10 @@ private isEmpty(obj) {
     */
   }
 
+  ngOnDestroy() {
+    this.networkListener?.remove();
+  }
+
   ionViewWillLeave() {
     console.log('clear timeout');
     clearTimeout(this.timeout);
@@ -904,12 +930,17 @@ private isEmpty(obj) {
   }
 
   async doRefresh(event) {
+    if (await this.userState.refreshOfflineAbbrechen(event)) {
+      return;
+    }
     console.log('Refresh...');
     // Zeitstempel zurücksetzen, damit setUpThings() die Infos neu vom Server liest
     // (sonst wird nur einmal pro Tag geladen und der Swipe bewirkt nichts)
     this.AppPageGodiTimestamp = 12345;
+    this.pendingGoDiLoad = undefined;
     try {
       await this.ionViewDidEnter();
+      await this.pendingGoDiLoad;
     } finally {
       event?.target?.complete();
     }

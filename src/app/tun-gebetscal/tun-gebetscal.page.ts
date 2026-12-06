@@ -1,3 +1,4 @@
+import { UserstateService } from '../userstate.service';
 import { TranslateService } from '@ngx-translate/core';
 import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { LoadingController } from '@ionic/angular';
@@ -26,7 +27,8 @@ export class TunGebetscalPage implements OnInit {
     public loadingController: LoadingController,
     private router: Router,
     private sanitizer: DomSanitizer,
-    private translate: TranslateService
+    private translate: TranslateService,
+    public userState: UserstateService
   ) {  }
 
   ngOnInit() {
@@ -61,7 +63,10 @@ hideLoader() {
     this.router.navigate(["/tabs/tagundnacht"]);
   }
 
-  doRefresh(event) {
+  async doRefresh(event) {
+    if (await this.userState.refreshOfflineAbbrechen(event)) {
+      return;
+    }
     if (event) {
       //this.refresher = (new Date()).getTime() + Math.floor(Math.random() * 1000000);
       this.browser.secUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.iframeLink+"?reload=" + (new Date()).getTime() + Math.floor(Math.random() * 1000000) );

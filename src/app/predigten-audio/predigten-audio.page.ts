@@ -156,6 +156,9 @@ export class PredigtenAudioPage implements OnInit {
   }
 
   async doRefresh(event) {
+    if (await this.userState.refreshOfflineAbbrechen(event)) {
+      return;
+    }
     if (event) {
       if (this.userState.isOnline) {
         console.log('re-read feeds');

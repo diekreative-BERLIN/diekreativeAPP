@@ -179,7 +179,10 @@ hideLoader() {
     });
   }
 
-  doRefresh(event) {
+  async doRefresh(event) {
+    if (await this.userState.refreshOfflineAbbrechen(event)) {
+      return;
+    }
     if (event) {
       if(this.userState.isOnline) {
         //this.refresher = (new Date()).getTime() + Math.floor(Math.random() * 1000000);

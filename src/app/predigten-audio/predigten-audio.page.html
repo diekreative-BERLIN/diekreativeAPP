@@ -3,9 +3,9 @@
   <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)" pullMin="100" pullMax="200">
     <ion-refresher-content 
       pullingIcon="arrow-down-outline" 
-      [pullingText]="(userState.isOnline ? 'COMMON.PULL_TO_REFRESH' : 'COMMON.REFRESH_ONLINE_ONLY') | translate" 
+      [pullingText]="(userState.isOnline ? 'COMMON.PULL_TO_REFRESH' : 'COMMON.OFFLINE_NO_REFRESH') | translate" 
       refreshingSpinner="circular"
-      [refreshingText]="(userState.isOnline ? 'COMMON.REFRESHING' : 'COMMON.REFRESH_ONLINE_ONLY') | translate">
+      [refreshingText]="(userState.isOnline ? 'COMMON.REFRESHING' : 'COMMON.OFFLINE_NO_REFRESH') | translate">
     </ion-refresher-content>
   </ion-refresher>
 <!-- es wird aktualisiert... -->

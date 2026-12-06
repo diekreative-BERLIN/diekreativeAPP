@@ -33,6 +33,20 @@ export class UserstateService {
 //  loginstring = "";
   AppPageMedienInit = false;  
   isOnline = false;
+
+  /**
+   * Für Pull-to-Refresh: ist die App offline, bleibt der Refresher kurz mit der
+   * Offline-Meldung stehen und wird dann geschlossen. Gibt true zurück, wenn offline
+   * (dann soll die Seite nichts laden).
+   */
+  public async refreshOfflineAbbrechen(event): Promise<boolean> {
+    if (this.isOnline) {
+      return false;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    event?.target?.complete();
+    return true;
+  }
   //SermonLocalFiles = [];
   SermonLocalFiles: Array<{title: string, pubDate: Date, basedate: string, description: string, url: string, skript: string, youtube: string, savedlocal: Date}> = [];
   public cleanupDays = 14;
