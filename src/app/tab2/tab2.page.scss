@@ -173,3 +173,6 @@ overflow: visible;
     object-fit: cover;
     display: block;
 }
+.campus-row + .campus-row {
+    margin-top: 20px;
+}

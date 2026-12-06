@@ -26,16 +26,16 @@ export interface Campus {
   termineAnsicht: string;
   /** ChurchTools-Kalender mit den Gottesdiensten dieses Standorts (Seite "Gottesdienste") */
   godiKalenderId: number;
-  /** null = feste Angaben auf der Anfahrt-Seite (Motorwerk) verwenden */
-  anfahrt: CampusAnfahrt | null;
+  /** Angaben für die Anfahrt-Seite (Block "Gottesdienst") */
+  anfahrt: CampusAnfahrt;
 }
 
-/** ChurchTools-Campus-ID des Hauptstandorts "diekreative Berlin". */
+/** ChurchTools-Campus-ID des Hauptcampus. */
 export const HAUPT_CAMPUS_ID = 1;
 
 /**
  * ChurchTools-Campus-ID "unbekannt/andere": wird nicht zur Auswahl angeboten,
- * Personen mit diesem Standort bekommen beim Login "diekreative Berlin".
+ * Personen mit diesem Standort bekommen beim Login den Hauptcampus.
  */
 const UNBEKANNT_CAMPUS_ID = 0;
 
@@ -47,10 +47,17 @@ const UNBEKANNT_CAMPUS_ID = 0;
 export const CAMPUSSE: Campus[] = [
   {
     id: HAUPT_CAMPUS_ID,
-    name: 'diekreative Berlin',
+    name: 'Hauptcampus',
     termineAnsicht: 'motorwerk',
     godiKalenderId: 2,
-    anfahrt: null
+    // seit 20.12.2026 am Alex (vorher Motorwerk)
+    anfahrt: {
+      ort: 'Embassade Eventlocation',
+      adresszeilen: ['Karl-Liebknecht-Straße 34A', '10178 Berlin'],
+      zeitKey: 'DIRECTIONS.SERVICE_TIME',
+      bild: '../assets/kacheln/Embassade.png',
+      mapsUrl: 'https://maps.app.goo.gl/zdniWRTVVoyNeNie6'
+    }
   },
   {
     id: 2,
@@ -83,7 +90,7 @@ export const CAMPUSSE: Campus[] = [
 /** Ansicht im Kalender-Plugin dkEvents, wenn kein Standort gewählt ist ("Alle Standorte") */
 export const TERMINE_ANSICHT_ALLE = 'haupt';
 
-/** Gottesdienst-Kalender, wenn kein Standort gewählt ist: der des Hauptcampus (Motorwerk) */
+/** Gottesdienst-Kalender, wenn kein Standort gewählt ist: der des Hauptcampus */
 export const GODI_KALENDER_ALLE = 2;
 
 const PREF_CAMPUS_AUSWAHL = 'campusAuswahl';
@@ -201,12 +208,18 @@ export class CampusService {
     return this.aktiverCampus?.godiKalenderId ?? GODI_KALENDER_ALLE;
   }
 
-  /** true, wenn für den Standort die festen Angaben (Motorwerk) gelten. */
+  /** true, wenn der Standort der Hauptcampus ist. */
   public istHauptCampus(id: number | null): boolean {
     return id === HAUPT_CAMPUS_ID;
   }
 
-  /** "unbekannt/andere" wird zu "diekreative Berlin", unbekannte IDs zu "Alle Standorte". */
+  /** Standorte für die Anfahrt-Seite: der gewählte – bei "Alle Standorte" alle. */
+  public anfahrtCampusse(id: number | null): Campus[] {
+    const campus = this.findeCampus(id);
+    return campus ? [campus] : CAMPUSSE;
+  }
+
+  /** "unbekannt/andere" wird zum Hauptcampus, unbekannte IDs zu "Alle Standorte". */
   private gueltigeId(id: number | null): number | null {
     if (id == null) {
       return null;

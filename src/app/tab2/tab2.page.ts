@@ -3,7 +3,7 @@ import { Platform } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { DefaultSystemBrowserOptions, InAppBrowser } from '@capacitor/inappbrowser';
 import { Subscription } from 'rxjs';
-import { CampusAnfahrt, CampusService } from '../campus.service';
+import { Campus, CampusService } from '../campus.service';
 
 @Component({
   selector: 'app-tab2',
@@ -12,11 +12,10 @@ import { CampusAnfahrt, CampusService } from '../campus.service';
 })
 export class Tab2Page implements OnDestroy {
 
-  /**
-   * Gottesdienst-Angaben des gewählten Standorts.
-   * null = feste Angaben für "diekreative Berlin" (Motorwerk), auch bei "Alle Standorte".
-   */
-  gottesdienst: CampusAnfahrt | null = null;
+  /** Standorte, deren Gottesdienst angezeigt wird: der gewählte – bei "Alle Standorte" alle. */
+  campusse: Campus[] = [];
+  /** true bei "Alle Standorte": dann steht der Standortname in der Überschrift */
+  alleStandorte = true;
 
   private abo: Subscription;
 
@@ -26,7 +25,8 @@ export class Tab2Page implements OnDestroy {
     private campusService: CampusService
   ) {
     this.abo = this.campusService.aktiverCampusId.subscribe((id) => {
-      this.gottesdienst = this.campusService.findeCampus(id)?.anfahrt ?? null;
+      this.alleStandorte = id == null;
+      this.campusse = this.campusService.anfahrtCampusse(id);
     });
   }
 
