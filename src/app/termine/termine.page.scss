@@ -4,13 +4,15 @@
 h1.ueberuns-text {
     margin-top: 40px;
     margin-left: 104px;
-    //margin-bottom: 0px;
+    margin-bottom: 0;
     //font: Bold var(--unnamed-font-size-27)/var(--unnamed-line-spacing-27) var(--unnamed-font-family-lato);
     //letter-spacing: var(--unnamed-character-spacing-2-02);
     //color: var(--unnamed-color-003d58);
     text-align: left;
-    font-family: 'Lato bold';
-    font: Bold 27px/27px Lato;
+    font-family: Lato;
+    font-weight: bold;
+    font-size: 27px;
+    line-height: 1.2;
     letter-spacing: 2.02px;
     text-transform: uppercase;
     color: var(--dk-heading);
@@ -18,7 +20,9 @@ h1.ueberuns-text {
 }
 
 .campus-name {
-    margin-top: -14px;
+    margin-top: 2px;
+    margin-bottom: 0;
+    line-height: 1.2;
     margin-left: 104px;
     font-family: Lato;
     font-size: 20px;
