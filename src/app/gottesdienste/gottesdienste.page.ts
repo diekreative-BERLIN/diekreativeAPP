@@ -99,6 +99,8 @@ export class GottesdienstePage implements OnDestroy {
   AppPageGoDiQRcheckinCode = "false";
 
   private pendingGoDiLoad?: Promise<void>;
+  /** Nach so vielen Minuten werden die Gottesdienst-Infos beim Betreten der Seite neu geladen */
+  private readonly godiReloadMinutes = 10;
   private networkListener?: PluginListenerHandle;
 
   /**
@@ -585,7 +587,7 @@ private isEmpty(obj) {
     //set local timestamp
     this.setTimeStamp();
 
-    this.Weekday = this.momentjs(this.timestampLocal).format('d');
+    this.Weekday = this.momentjs(this.timestampLocal).format('YYYYMMDD');
     let Hour = ( (this.momentjs(this.timestampLocal).format('H')*1.0)+(this.momentjs( this.timestampLocal ).format('m')/60) );
 
     //last timestamp same day? (oder Standort gewechselt -> Gottesdienst des neuen Standorts lesen)
@@ -602,7 +604,7 @@ private isEmpty(obj) {
     }
 
     
-    let evnt_day  = this.momentjs( this.AppPageGodiEvntStart ).format('d');
+    let evnt_day  = this.momentjs( this.AppPageGodiEvntStart ).format('YYYYMMDD');
     let evnt_hour = ( (this.momentjs( this.AppPageGodiEvntStart ).format('H')*1.0)+(this.momentjs( this.AppPageGodiEvntStart ).format('m')/60) );
     let evnt_end  = ( (this.momentjs( this.AppPageGodiEvntEnd ).format('H')*1.0)+(this.momentjs( this.AppPageGodiEvntEnd ).format('m')/60) );
 
@@ -611,7 +613,7 @@ private isEmpty(obj) {
     debugLog('Aktuell Tag='+this.Weekday+' Zeit='+Hour );
 
     //1. if current day = day where the upcoming event happens?
-    if (this.Weekday == evnt_day) {
+    if (this.Weekday == evnt_day) { // volles Datum, nicht nur Wochentag (sonst gilt der nächste Sonntag als "heute")
       clearTimeout(this.timeout);
       this.isGodiToday = 1;
 
@@ -709,8 +711,15 @@ private isEmpty(obj) {
                 path: MEDIA_FOLDER_NAME + '/' + 'skript.pdf',
                 directory: Directory.Data,
                 recursive: true
-              }).then((result) => {
+              }).then(async (result) => {
                 debugLog('downloaded file: ' + result.path);
+                // Ohne hochgeladenes Skript leitet der Server auf eine HTML-Seite um –
+                // dann keinen Skript-Button zeigen, sonst öffnet sich eine leere Datei
+                if (!(await this.isPdfFile(MEDIA_FOLDER_NAME + '/' + 'skript.pdf'))) {
+                  debugLog('Predigtskript ist kein gültiges PDF -> nicht anzeigen');
+                  this.SkriptAvailable=-1;
+                  return;
+                }
                 this.SkriptPathLocal = result.path;
                 this.SkriptAvailable=1;
               }).catch((error) => {
@@ -798,6 +807,11 @@ private isEmpty(obj) {
 
     this.setTimeStamp();
     debugLog('timestamp saved: '+this.momentjs( this.AppPageGodiTimestamp ).format('YYMMDD') +' und jetzt:'+this.momentjs( this.timestampLocal ).format('YYMMDD'));
+    // Infos nicht nur einmal am Tag lesen: wird ein Gottesdienst kurzfristig abgesagt (#cancelled),
+    // soll die Seite das beim nächsten Öffnen zeigen und den nächsten stattfindenden anzeigen
+    if (this.momentjs( this.timestampLocal ).diff(this.momentjs( this.AppPageGodiTimestamp ), 'minutes') >= this.godiReloadMinutes) {
+      this.AppPageGodiTimestamp = 12345;
+    }
     //this.AppPageGoDiQRcheckinCode
     //2021-03-29 always go through setup things - else some things are not actualized..
     this.setUpThings();
@@ -830,6 +844,21 @@ private isEmpty(obj) {
   ionViewWillLeave() {
     debugLog('clear timeout');
     clearTimeout(this.timeout);
+  }
+
+  /** true, wenn die heruntergeladene Datei ein echtes PDF ist (beginnt mit "%PDF") */
+  private async isPdfFile(path: string): Promise<boolean> {
+    try {
+      const file = await Filesystem.readFile({ path, directory: Directory.Data });
+      if (typeof file.data === 'string') {
+        // ohne encoding liefert readFile Base64; "%PDF" = "JVBER" in Base64
+        return file.data.startsWith('JVBER');
+      }
+      return (await file.data.slice(0, 4).text()) === '%PDF';
+    } catch (error) {
+      debugLog('Predigtskript konnte nicht gelesen werden', error);
+      return false;
+    }
   }
 
   //display Skript with fileopener
