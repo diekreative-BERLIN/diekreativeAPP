@@ -8,6 +8,7 @@ import { Platform } from '@ionic/angular';
 import { DefaultSystemBrowserOptions, InAppBrowser } from '@capacitor/inappbrowser';
 
 import { EventsService } from '../connectors/events.service';
+import { debugLog } from '../debug';
 
 @Component({
   selector: 'app-ministryteam',
@@ -38,10 +39,10 @@ export class MinistryteamPage implements OnInit {
         this.MVideo = (result.data).mvideo;
         this.MScript = (result.data).mscript;
         /*
-        console.log('Ministry Video =');
-        console.log(this.MVideo);
-        console.log('Ministry Script =');
-        console.log(this.MScript);
+        debugLog('Ministry Video =');
+        debugLog(this.MVideo);
+        debugLog('Ministry Script =');
+        debugLog(this.MScript);
         */
       });
   }    
@@ -58,7 +59,7 @@ export class MinistryteamPage implements OnInit {
   
   openSkript(){
     this.platform.ready().then(async () => {
-        console.log('open pdf: ',this.MScript);
+        debugLog('open pdf: ',this.MScript);
         await InAppBrowser.openInSystemBrowser({url:this.MScript,options:DefaultSystemBrowserOptions});
     });
   }

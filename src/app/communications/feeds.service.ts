@@ -4,6 +4,7 @@ import * as xml2js from "xml2js";
 import { HttpClient,  HttpErrorResponse, HttpHeaders, HttpParams } from "@angular/common/http";
 import { environment } from 'src/environments/environment';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
+import { debugLog } from '../debug';
 
 @Injectable({
   providedIn: 'root'
@@ -26,12 +27,12 @@ export class FeedsService {
     };
     const data = await firstValueFrom(this.http.get<NewsRss>(URL, requestOptions));
     let istate = false;
-    console.log("data"+JSON.stringify(data));
+    debugLog("data"+JSON.stringify(data));
     let parseString = xml2js.parseString;
     await parseString(data, (err, result: NewsRss) => {
       this.RssData = result;
       this.RssData2.next(this.RssData);
-      console.log(this.RssData);
+      debugLog(this.RssData);
       istate = true;
     });
     return istate;
@@ -44,13 +45,13 @@ export class FeedsService {
       params: new HttpParams().set('mode', param),
       responseType: "text"
     };
-    console.log("in getrssfeeddata");
+    debugLog("in getrssfeeddata");
     return this.http
       .get<any>(URL, requestOptions)
       .subscribe(data => {
         let parseString = xml2js.parseString;
         parseString(data, (err, result: NewsRss) => {
-          console.log("In parse String");
+          debugLog("In parse String");
           this.RssData = result;
         });
       });

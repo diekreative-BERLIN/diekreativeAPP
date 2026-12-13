@@ -2,6 +2,7 @@ import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { LoadingController } from '@ionic/angular';
 import { Platform } from '@ionic/angular';
 import { Router } from '@angular/router';
+import { debugLog } from '../debug';
 
 @Component({
   selector: 'app-audienz',
@@ -37,9 +38,9 @@ export class AudienzPage implements OnInit {
 // Hide the loader if already created otherwise return error
 hideLoader() {
   this.loadingController.dismiss().then((res) => {
-    console.log('Loading dismissed!', res);
+    debugLog('Loading dismissed!', res);
   }).catch((error) => {
-    console.log('error', error);
+    debugLog('error', error);
   });
 
   }

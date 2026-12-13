@@ -11,6 +11,7 @@ import {
     EventEmitter,
     HostListener
   } from '@angular/core';
+import { debugLog } from '../debug';
   
   @Directive({
     selector: '[appIframeTracker]'
@@ -59,7 +60,7 @@ import {
   
     private log(message: string) {
       if (this.debug) {
-        console.log(message);
+        debugLog(message);
       }
     }
   }

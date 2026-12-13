@@ -11,6 +11,7 @@ import { SpracheService } from '../sprache.service';
 import { CampusService, TERMINE_ANSICHT_ALLE } from '../campus.service';
 import { Subscription } from 'rxjs';
 import { distinctUntilChanged, skip } from 'rxjs/operators';
+import { debugLog } from '../debug';
 
 
 @Component({
@@ -52,9 +53,6 @@ export class TerminePage implements OnInit {
 
   //receives a message from the window (ifram within)
   receiveMessage: any = (event: any) =>  {
-    // console.log('receive message');
-    //console.log(event);
-    //console.log(event.data);
     if (event.origin === "https://diekreative.org") {
       this.openSafari(event.data);
     }
@@ -99,7 +97,7 @@ export class TerminePage implements OnInit {
    */
   ladeTermine() {
     this.browser.secUrl = this.sanitizer.sanitize(SecurityContext.URL, this.termineUrl());
-    console.log('secUrl: '+this.browser.secUrl);
+    debugLog('secUrl: '+this.browser.secUrl);
   }
 
   /**
@@ -118,13 +116,13 @@ export class TerminePage implements OnInit {
 
   /*
   parentBindingListener() {
-    console.log('we have the window',window);
+    debugLog('we have the window',window);
     function(e) {
-      console.log(e);
+      debugLog(e);
       //var origin = e.originalEvent.origin || e.origin;
       //if(origin !== 'https://sciptverse.academy')
       //  return;
-      console.log('received message:  ' + e.data, e);
+      debugLog('received message:  ' + e.data, e);
     }, false);
   }
   */
@@ -160,9 +158,9 @@ export class TerminePage implements OnInit {
 // Hide the loader if already created otherwise return error
 hideLoader() {
   this.loadingController.dismiss().then((res) => {
-    console.log('Loading dismissed!', res);
+    debugLog('Loading dismissed!', res);
   }).catch((error) => {
-    console.log('error', error);
+    debugLog('error', error);
   });
 
   }
@@ -173,7 +171,6 @@ hideLoader() {
 
 
   openWebsite(url){
-    //console.log('open website url:'+url);
     this.platform.ready().then(async () => {
       InAppBrowser.openInSystemBrowser({url, options:DefaultSystemBrowserOptions});
     });

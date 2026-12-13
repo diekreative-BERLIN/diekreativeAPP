@@ -10,6 +10,7 @@ import { Campus, CampusService } from '../campus.service';
 import { SprachWahl, SpracheService } from '../sprache.service';
 import { DarstellungService, DarstellungWahl } from '../darstellung.service';
 import { TranslateService } from '@ngx-translate/core';
+import { debugLog } from '../debug';
 
 const MEDIA_FOLDER_NAME = 'temp_files';
 
@@ -46,10 +47,9 @@ export class SettingsPage implements OnInit, OnDestroy {
     private translate: TranslateService
   ) {
     //this.form = this.form.concat(this.userState.AppHomescreen);
-    console.log('in settings Constructor von settings.page');
+    debugLog('in settings Constructor von settings.page');
     //this.form = this.userState.AppHomescreen;
     this.userState.homescreen.subscribe((form2)=>{
-      //console.log(form2);
       this.form=form2;
     });
     this.campusAbos.push(
@@ -103,8 +103,6 @@ export class SettingsPage implements OnInit, OnDestroy {
 
   ionViewWillEnter() {
     Preferences.get({ key: 'settings_cache' }).then((value) => {
-        //console.log('autocleanup aus setting:');
-        //console.log(value);
         const data = JSON.parse(value.value);
         if (value.value != null) {
           this.userState.cleanupDays = data.autocleanup;
@@ -119,7 +117,7 @@ export class SettingsPage implements OnInit, OnDestroy {
     this.accordionGroup.value = undefined;
 
     Preferences.set({ key: 'settings_cache', value: JSON.stringify({autocleanup: this.userState.cleanupDays}) }).then(
-        () => console.log('Stored item settings_cache!'),
+        () => debugLog('Stored item settings_cache!'),
         error => console.error('Error storing settings_cache', error)
     );
   }
@@ -127,12 +125,9 @@ export class SettingsPage implements OnInit, OnDestroy {
   doReorder(ev: any) {
     // Before complete is called with the items they will remain in the
     // order before the drag
-    //console.log('Before complete', this.form);
-    //console.log('anzahl elemente='+this.form.length);
 
     // The `from` and `to` properties contain the index of the item
     // when the drag started and ended, respectively
-    //console.log('Dragged from index', ev.detail.from, 'to', ev.detail.to);
 
     // Finish the reorder and position the item in the DOM based on
     // where the gesture ended. This method can also be called directly
@@ -146,13 +141,11 @@ export class SettingsPage implements OnInit, OnDestroy {
 
   applyHomescreen() {
     this.isDisabled = true;
-    //console.log('new layout', this.form);
     this.userState.saveHomeSettings(this.form);
   }
   resetHomescreen() {
     this.isDisabled = true;
     this.userState.resetHomeSettings();
-    //console.log('resetted layout', this.form);
     //this.form = this.userState.h;
   }
   //checks if user has permissionID to display Element X on homescreen
@@ -215,7 +208,6 @@ export class SettingsPage implements OnInit, OnDestroy {
   }
   //read files that are on device storage
   async getFilesAndSize() {
-    //console.log('=== get local files ===');
 
     this.cachefiles = [];
     let sizes = 0;
@@ -225,24 +217,22 @@ export class SettingsPage implements OnInit, OnDestroy {
         //directory: Directory.Documents,
         path: MEDIA_FOLDER_NAME
       }).then( res => {
-        console.log('local files in documentsDir=');
-        console.log(res);
+        debugLog('local files in documentsDir=');
+        debugLog(res);
 
         for(let file of res.files) {
           if(file.type == 'file') {
               let name = file.name ;
               let size = file.size ;
-              console.log('Name: ' + name + ' / Size: ' + size) ;
+              debugLog('Name: ' + name + ' / Size: ' + size) ;
               sizes += size ;
               this.cachefiles.push(file);
           }
           }
       },
-      err => console.log('error loading files in documentsDir: ', err)
+      err => debugLog('error loading files in documentsDir: ', err)
     );
 
-    //console.log('total size: '+this.niceBytes(sizes));
-    //console.log(sizes);
     this.cacheSize = this.niceBytes(sizes);
   }
 
@@ -253,13 +243,9 @@ export class SettingsPage implements OnInit, OnDestroy {
   }
 
   async clearCache() {
-    //console.log('about to clear cachefiles');
-    //console.log(this.cachefiles);
 
     let success=false;
     for(let localfile of this.cachefiles) {
-      //console.log('datei');
-      //console.log(localfile);
 
       let name = localfile.name;
 
@@ -268,14 +254,13 @@ export class SettingsPage implements OnInit, OnDestroy {
           directory: Directory.Data,
           path: MEDIA_FOLDER_NAME + '/' + name,
         }).then(() => {
-        console.log('gecachte Datei entfernt!');
+        debugLog('gecachte Datei entfernt!');
         success=true;
       }, (error) => {
-        console.log('error deleting: '+error);
+        debugLog('error deleting: '+error);
       });
     }
 
-    //console.log('success ? '+success);
     if (success) {
       await Preferences.remove({ key: 'localSermons'});
       this.userState.AppPageMedienInit = true;

@@ -4,6 +4,7 @@ import { UserstateService } from '../userstate.service';
 import { ChurchapiService } from '../connectors/churchapi.service';
 //popover
 import {PopoverController} from '@ionic/angular';
+import { debugLog } from '../debug';
 
 
 @Component({
@@ -33,12 +34,12 @@ export class TunTakeoverPage implements OnInit {
   EnterNewPerson()
    {
       
-     console.log("neue Person eintragen: ("+this.userState.personid+": "+this.userState.shortusername+")  mit Typ:"+this.typ+" auf Session ID "+this.sessID);
+     debugLog("neue Person eintragen: ("+this.userState.personid+": "+this.userState.shortusername+")  mit Typ:"+this.typ+" auf Session ID "+this.sessID);
      if(this.typ==undefined) {
         alert(this.translate.instant('TUN.NEED_FORM'));
      } else {
         let ret=this.churchtools.takeSession(this.sessID,this.userState.shortusername,this.typ);
-        console.log("uebernommen. Ret="+JSON.stringify(ret));
+        debugLog("uebernommen. Ret="+JSON.stringify(ret));
         this.popover.dismiss("success");
      }
    }

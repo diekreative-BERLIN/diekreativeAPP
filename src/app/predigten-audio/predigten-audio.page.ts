@@ -8,6 +8,7 @@ import { Platform } from '@ionic/angular';
 import { UserstateService } from '../userstate.service';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Preferences } from '@capacitor/preferences';
+import { debugLog } from '../debug';
 
 const MEDIA_FOLDER_NAME = 'temp_files';
 
@@ -37,10 +38,8 @@ export class PredigtenAudioPage implements OnInit {
   ngOnInit() {
     //hier bei ngOnInit initial sermonLocalFiles setzen (am besten in userstate service) indem wir local storage auslesen
     //dann arbeiten wir die ganze zeit einfach mit dem sermonLocalFiles im Speicher und erst beim onLeave schreiben wir localStorage zurück!
-    //console.log('ngInit predigt.element. AppPageMedienInit='+this.userState.AppPageMedienInit);
-    //console.log('is online? '+this.userState.isOnline);
     this.feedservice.RssData2.subscribe((data) => {
-      console.log('=> set rss Data from feed'+data);
+      debugLog('=> set rss Data from feed'+data);
       this.rssData = data;
       this.predigten = this.rssData?.rss.channel[0].item;
       this.gefiltertePredigten = this.predigten;
@@ -50,13 +49,12 @@ export class PredigtenAudioPage implements OnInit {
 
       //if(this.userState.AppPageMedienInit){
       //  this.userState.AppPageMedienInit = false;
-      //  console.log('Page is now ready. reset AppMageMedienInit');
         //let path = this.file.documentsDirectory;
         Filesystem.getUri({
           directory: Directory.Data,
           path: MEDIA_FOLDER_NAME
         }).then((res) => {
-          console.log('Directory Data: '+res.uri);
+          debugLog('Directory Data: '+res.uri);
         },
           err => {
             Filesystem.mkdir({
@@ -88,7 +86,7 @@ export class PredigtenAudioPage implements OnInit {
 
   //needed if we enter mediathek after reset cache in settings!
   ionViewWillEnter() {
-    console.log('ionViewWillEnter -> AppPageMedienInit? '+this.userState.AppPageMedienInit);
+    debugLog('ionViewWillEnter -> AppPageMedienInit? '+this.userState.AppPageMedienInit);
     if(this.userState.AppPageMedienInit){
       this.userState.AppPageMedienInit = false;
 
@@ -112,17 +110,13 @@ export class PredigtenAudioPage implements OnInit {
   private getLocalSermons() {
     Preferences.get({ key: 'localSermons' }).then((value) => {
       const localSermons = value.value;
-      //console.log('local Sermons aus nativeStorage - read and also set userState with it!');
-      //console.log(localSermons);
 
       let data = JSON.parse(localSermons);
 
-      //console.log( data );
 
       let localSermonsArr=[];
-      //console.log("----for-----");
       for(var index in data) {
-        console.log(data[index]);
+        debugLog(data[index]);
         const predigt: Array<{title: Array<any>, pubDate: Array<any>, basedate: Array<any>, description: Array<any>, enclosure: Array<{$: {url: string}}>, skript: Array<any>, youtube: Array<any>}> = [{
           title: [data[index].title],
           pubDate: [new Date(data[index].pubDate)],
@@ -132,13 +126,9 @@ export class PredigtenAudioPage implements OnInit {
           skript: [data[index].skript],
           youtube: [data[index].youtube]
         }];
-        //console.log('add... data line=');
-        //console.log(predigt);
         localSermonsArr.push(predigt[0]);
       }
 
-      //console.log('ende feuer.. localSermonsArr=');
-      //console.log(localSermonsArr);
 
       this.predigten = [];
       this.isViewCompact = true;
@@ -148,11 +138,9 @@ export class PredigtenAudioPage implements OnInit {
 }  
 
   getRssData() {
-    console.log(this.feedservice.RssData);
+    debugLog(this.feedservice.RssData);
     this.rssData = this.feedservice.RssData;
     this.predigten = this.rssData?.rss.channel[0].item;
-    //console.log('initial getRss -> predigten: =====>');
-    //console.log(JSON.stringify(this.predigten));
   }
 
   async doRefresh(event) {
@@ -161,15 +149,13 @@ export class PredigtenAudioPage implements OnInit {
     }
     if (event) {
       if (this.userState.isOnline) {
-        console.log('re-read feeds');
+        debugLog('re-read feeds');
         //window.location.reload();
 
         this.predigten = [];
         this.isViewCompact = true;
         
         this.feedservice.GetRssFeedData(this.feedservice.PREDIGTEN_URL,'').then((res)=>{
-          //console.log("Feed gelesen"+JSON.stringify(res));
-          //console.log('=> set rss Data from feed');
           this.rssData = this.feedservice.RssData;
           this.predigten = this.rssData?.rss.channel[0].item;
           //this.predigten.next(this.rssData.rss.channel[0].item);
@@ -192,8 +178,6 @@ export class PredigtenAudioPage implements OnInit {
 
     this.currentSermons = this.predigten;
     await this.feedservice.GetRssFeedData(this.feedservice.PREDIGTEN_URL,'more').then((res)=>{
-      //console.log("Feed gelesen"+JSON.stringify(res));
-      //console.log('=> set rss Data from feed');
       this.rssData = this.feedservice.RssData;
       this.predigten = this.currentSermons.concat(this.rssData.rss.channel[0].item);
       this.gefiltertePredigten = this.predigten;
@@ -201,11 +185,10 @@ export class PredigtenAudioPage implements OnInit {
   }
 
   public filterPredigten(event){
-    console.log(event);
+    debugLog(event);
     const target = event.target as HTMLIonSearchbarElement;
     const query = target.value?.toLowerCase() || '';
     this.gefiltertePredigten = this.predigten.filter((predigt) => {
-      //console.log(predigt);
       return predigt.title[0].toLowerCase().includes(query) 
       || predigt.description[0].toLowerCase().includes(query)
     })

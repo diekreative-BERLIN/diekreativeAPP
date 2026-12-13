@@ -4,6 +4,8 @@
 
 export const environment = {
   production: false,
+  // Debug-Ausgaben (debugLog) auf der Konsole anzeigen
+  debug: false,
   tueroeffnerurl: "https://…",
   tueroeffnerurlHN: "https://…",
   churchtoolsurl: "https://…",

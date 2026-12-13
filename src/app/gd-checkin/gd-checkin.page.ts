@@ -9,6 +9,7 @@ import { IonSlides } from '@ionic/angular';
 
 //timezone
 import * as moment from 'moment-timezone';
+import { debugLog } from '../debug';
 
 @Component({
   selector: 'app-gd-checkin',
@@ -47,13 +48,13 @@ export class GdCheckinPage implements OnInit {
 
 /*   - no reaction, not working..
   ConfirmPopover() {
-    console.log("confirm popover");
+    debugLog("confirm popover");
     //fuehre Freigabebefehl aus
     this.popover.dismiss("success");
   }
 
   ClosePopover() {
-      console.log("abbruch");
+      debugLog("abbruch");
       this.popover.dismiss("abort");
    }
  */
@@ -70,7 +71,6 @@ export class GdCheckinPage implements OnInit {
   }
   slideChanged() {
     let currentIndex = this.slides.getActiveIndex();
-    //console.log('Current index is ', currentIndex);
   }
 
 }

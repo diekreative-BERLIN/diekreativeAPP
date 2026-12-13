@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { BehaviorSubject } from 'rxjs';
+import { debugLog } from './debug';
 
 /** 'auto' = Einstellung des Geräts (hell/dunkel) verwenden */
 export type DarstellungWahl = 'auto' | 'hell' | 'dunkel';
@@ -41,7 +42,7 @@ export class DarstellungService {
     try {
       gespeichert = (await Preferences.get({ key: PREF_KEY })).value;
     } catch (err) {
-      console.log('Darstellung: Einstellung konnte nicht gelesen werden', err);
+      debugLog('Darstellung: Einstellung konnte nicht gelesen werden', err);
     }
     const wahl: DarstellungWahl = (gespeichert === 'hell' || gespeichert === 'dunkel') ? gespeichert : 'auto';
     this.wahl.next(wahl);
@@ -66,7 +67,7 @@ export class DarstellungService {
       }
       await StatusBar.setStyle({ style: dunkel ? Style.Dark : Style.Light });
     } catch (err) {
-      console.log('Darstellung: Statusleiste konnte nicht angepasst werden', err);
+      debugLog('Darstellung: Statusleiste konnte nicht angepasst werden', err);
     }
   }
 

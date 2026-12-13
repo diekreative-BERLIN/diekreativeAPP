@@ -8,6 +8,7 @@ import { environment } from 'src/environments/environment';
 import {Md5} from 'ts-md5/dist/md5';
 import { firstValueFrom } from 'rxjs';
 import { AlertController } from '@ionic/angular';
+import { debugLog } from '../debug';
 
 @Injectable({
   providedIn: 'root'
@@ -35,7 +36,7 @@ export class ChurchapiService {
 
 /*
   public async login(username, password){
-    console.log('#inCTAPI-login');
+    debugLog('#inCTAPI-login');
       let usernameEncoded = encodeURIComponent(username);
       let passwordEncoded = encodeURIComponent(password);
       return await CapacitorHttp.post({url:this.REST_API_SERVER+"/login?username="+usernameEncoded+"&password="+passwordEncoded});
@@ -44,7 +45,7 @@ export class ChurchapiService {
   // ─── Normaler Login ──────────────────────────────────────────────────────────
 
   public async login(username: string, password: string): Promise<any> {
-    console.log('#inCTAPI-login');
+    debugLog('#inCTAPI-login');
 
     // Alte Session-Cookies löschen (wichtig für Android nach Logout)
     await this.clearSessionCookies();
@@ -60,7 +61,7 @@ export class ChurchapiService {
 
     // 2FA erforderlich?
     if (data?.status === 'totp') {
-      console.log('#inCTAPI-login: 2FA required, personId =', data.personId);
+      debugLog('#inCTAPI-login: 2FA required, personId =', data.personId);
       return await this.handleTotpChallenge(data.personId);
     }
 
@@ -71,7 +72,7 @@ export class ChurchapiService {
   private async clearSessionCookies(): Promise<void> {
     try {
       await CapacitorCookies.clearAllCookies();
-      console.log('#inCTAPI: Session-Cookies gelöscht');
+      debugLog('#inCTAPI: Session-Cookies gelöscht');
     } catch (e) {
       console.warn('#inCTAPI: Cookies konnten nicht gelöscht werden', e);
     }
@@ -133,7 +134,7 @@ export class ChurchapiService {
   }
 
   private async loginWithTotp(personId: number, code: string): Promise<any> {
-    console.log('#inCTAPI-loginWithTotp');
+    debugLog('#inCTAPI-loginWithTotp');
 
     const response = await CapacitorHttp.post({
       url: `${this.REST_API_SERVER}/login/totp`,
@@ -158,7 +159,7 @@ export class ChurchapiService {
   }
 
   public async loginWithToken(userid, token){
-    console.log('#inCTAPI-loginWithToken');
+    debugLog('#inCTAPI-loginWithToken');
     var request = "csrftoken?login_token="+token;
    return await CapacitorHttp.get({url:this.REST_API_SERVER+'/'+request});
 }
@@ -196,7 +197,7 @@ export class ChurchapiService {
   }
 
   private sendRestPostRequest(request:string,params:HttpParams){  
-    console.log(this.REST_API_SERVER+'/'+request+" "+params)
+    debugLog(this.REST_API_SERVER+'/'+request+" "+params)
     return this.httpClient.post<LoginResponse>(this.REST_API_SERVER+'/'+request,{},{params:params, withCredentials:true, observe: 'response' as 'response'});
   }
 
@@ -267,16 +268,16 @@ export class ChurchapiService {
     if (shortusername!=null) 
     {
       if (explicitusername != "") {
-        console.log("getGebetsschichten mit nbEntries:"+nbEntries+" UND ctFulluserShort="+shortusername+" UND explicitusername="+explicitusername);
+        debugLog("getGebetsschichten mit nbEntries:"+nbEntries+" UND ctFulluserShort="+shortusername+" UND explicitusername="+explicitusername);
         var request = "maxEntries"+'='+nbEntries+'&ctFulluserShort='+shortusername+'&ctExplicitUser='+explicitusername;
       } else {
-        console.log("getGebetsschichten mit nbEntries:"+nbEntries+" UND ctFulluserShort="+shortusername);
+        debugLog("getGebetsschichten mit nbEntries:"+nbEntries+" UND ctFulluserShort="+shortusername);
         var request = "maxEntries"+'='+nbEntries+'&ctFulluserShort='+shortusername;
       }
     } 
     else
     {
-      console.log("getGebetsschichten mit nbEntries:"+nbEntries);
+      debugLog("getGebetsschichten mit nbEntries:"+nbEntries);
       var request = "maxEntries"+'='+nbEntries;
     }
     return CapacitorHttp.get({url:this.PRAY_API_SERVER+"/watches/scheduled"+'/?'+request,headers:{token:this.PRAY_API_SERVER_token}});
@@ -289,7 +290,7 @@ export class ChurchapiService {
 
   /////////////////////// take session //////
   public takeSession(availableID,Personname,Praytype){
-    console.log("post auf ../watches/available ID:"+availableID+" Name:"+Personname+" Type:"+Praytype);
+    debugLog("post auf ../watches/available ID:"+availableID+" Name:"+Personname+" Type:"+Praytype);
 
     const data = {
       ID: availableID,
@@ -303,13 +304,13 @@ export class ChurchapiService {
     });
 
     this.httpClient.post(this.PRAY_API_SERVER+"/watches/available", data, { headers }).subscribe((response) => {
-      console.log("response from take session" + JSON.stringify(response));
+      debugLog("response from take session" + JSON.stringify(response));
     });
   }
 
   /////////////////// swap session with someone else /////
   public swapSession(sessID,startdate,enddate,oldentry,Personname,Praytype){
-    console.log("post auf ../watches/scheduled ID:"+sessID+" start:"+startdate+" end:"+enddate+" bisher:"+oldentry+" neu: Name:"+Personname+" Type:"+Praytype+" task:swap");
+    debugLog("post auf ../watches/scheduled ID:"+sessID+" start:"+startdate+" end:"+enddate+" bisher:"+oldentry+" neu: Name:"+Personname+" Type:"+Praytype+" task:swap");
     
     const data = {
       ID: sessID,
@@ -327,25 +328,24 @@ export class ChurchapiService {
     });
 
     this.httpClient.post(this.PRAY_API_SERVER+"/watches/scheduled", data, { headers }).subscribe((response) => {
-      console.log("response from swap session" + JSON.stringify(response));
+      debugLog("response from swap session" + JSON.stringify(response));
     });
 
     /*
     return CapacitorHttp.post({url:this.PRAY_API_SERVER+"/watches/available",data:{"ID":availableID, "Name":Personname, "Type":Praytype},headers:{token:this.PRAY_API_SERVER_token}}).then((res)=>{
-      //console.log( '>>'+ JSON.parse(JSON.stringify(res)).data +'<<');
       if(JSON.parse( JSON.stringify(res) ).data == "\"already_taken\"" ) {
-        console.log('Schicht - bereits uebernommen!');
+        debugLog('Schicht - bereits uebernommen!');
         alert('Oops, da war jemand schneller als Du. Die Schicht wurde gerade bereits von jemand anderem übernommen. Danke dennoch für Deine Bereitschaft!');
       }
       
     }).catch((err)=>{
-      console.log("error take session " + JSON.stringify(err));
+      debugLog("error take session " + JSON.stringify(err));
     });
     */
   }
   /////////////////// release session /////
   public releaseSession(sessID,startdate,enddate,oldentry){
-    console.log("post auf ../watches/scheduled ID:"+sessID+" start:"+startdate+" end:"+enddate+" bisher:"+oldentry+" task:release");
+    debugLog("post auf ../watches/scheduled ID:"+sessID+" start:"+startdate+" end:"+enddate+" bisher:"+oldentry+" task:release");
 
     const data = {
       ID: sessID,
@@ -361,7 +361,7 @@ export class ChurchapiService {
     });
 
     this.httpClient.post(this.PRAY_API_SERVER+"/watches/scheduled", data, { headers }).subscribe((response) => {
-      console.log("response from release session" + JSON.stringify(response));
+      debugLog("response from release session" + JSON.stringify(response));
     });
   }
 

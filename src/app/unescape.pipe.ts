@@ -1,4 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { debugLog } from './debug';
 
 @Pipe({
   name: 'unescape'
@@ -23,7 +24,7 @@ export class UnescapePipe implements PipeTransform {
    string = string.replace(/=\\/g,"\"=");
    let txt = document.createElement("textarea");
    txt.innerHTML = string;
-   console.log("after pipe:" +txt.value);
+   debugLog("after pipe:" +txt.value);
    return txt.value;
   }
 

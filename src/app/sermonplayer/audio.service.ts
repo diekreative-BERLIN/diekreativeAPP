@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Filesystem } from '@capacitor/filesystem';
 import { MediaSession } from '@jofr/capacitor-media-session';
 import jsmediatags from 'jsmediatags/dist/jsmediatags.min.js';
+import { debugLog } from '../debug';
 @Injectable({
   providedIn: 'root'
 })
@@ -97,18 +98,18 @@ export class AudioService {
 
   async extractMetadataImage() {
     try {
-      console.log('Extracting metadata image from MP3...', this.sermonURL);
+      debugLog('Extracting metadata image from MP3...', this.sermonURL);
   
       // Check if the URL is a remote URL (http/https) or local (capacitor://localhost)
       if (this.sermonFile==undefined) {
         // Handle remote HTTP/HTTPS URL directly
-        console.log("in HTTP/HTTPS URL");
+        debugLog("in HTTP/HTTPS URL");
         jsmediatags.read(this.sermonURL, {
           onSuccess: (tag) => this.handleMetadataSuccess(tag),
           onError: (error) => this.handleMetadataError(error),
         });
       } else {
-        console.log("in local Capacitor URL",this.sermonFile);
+        debugLog("in local Capacitor URL",this.sermonFile);
         // Handle local Capacitor URL
         // Read file as binary data
         const fileResult = await Filesystem.readFile({
@@ -154,7 +155,7 @@ export class AudioService {
     if (picture) {
       const base64String = this.arrayBufferToBase64(picture.data);
       this.sermonImageURL = `data:${picture.format};base64,${base64String}`;
-      console.log('Extracted metadata image:', this.sermonImageURL);
+      debugLog('Extracted metadata image:', this.sermonImageURL);
   
       // Set media metadata with the extracted image
       this.setMediaMetadata();
@@ -216,7 +217,7 @@ export class AudioService {
         { src: this.sermonImageURL, sizes: '512x512', type: 'image/jpeg' }
       ]
     });
-    console.log('Media metadata set:', this.sermonTitle);
+    debugLog('Media metadata set:', this.sermonTitle);
   }
 
 

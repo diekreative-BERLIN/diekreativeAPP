@@ -18,6 +18,7 @@ import { EmailComposer, OpenOptions } from 'capacitor-email-composer'
 import { DefaultSystemBrowserOptions, InAppBrowser } from '@capacitor/inappbrowser';
 //Back Button
 import { App as CapacitorApp } from '@capacitor/app';
+import { debugLog } from './debug';
 
 @Component({
   selector: 'app-root',
@@ -37,7 +38,7 @@ export class AppComponent implements OnInit {
     private kursplattform: KursplattformService,
     private darstellung: DarstellungService
   ) {
-    console.log('app.component -> es geht los!');
+    debugLog('app.component -> es geht los!');
     this.initializeApp();
   }
 
@@ -67,7 +68,7 @@ export class AppComponent implements OnInit {
       });
       //Network connection change
       Network.addListener('networkStatusChange', (status) => {
-        console.log('Network status changed', status);
+        debugLog('Network status changed', status);
         this.userState.isOnline = status.connected;
       });
 

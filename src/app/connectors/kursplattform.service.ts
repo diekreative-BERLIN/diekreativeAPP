@@ -5,6 +5,7 @@ import { AndroidViewStyle, DefaultSystemBrowserOptions, InAppBrowser } from '@ca
 import { AlertController, LoadingController } from '@ionic/angular';
 import { environment } from 'src/environments/environment';
 import { UserstateService } from '../userstate.service';
+import { debugLog } from '../debug';
 
 /**
  * Öffnet die Kursplattform (WordPress/LearnDash) im System-Browser der App (Safari-Ansicht bzw. Custom Tabs).
@@ -30,7 +31,7 @@ export class KursplattformService {
   ) {}
 
   public async open(): Promise<void> {
-    console.log('Kursplattform: loggedin=' + this.userState.loggedin + ', logintoken vorhanden=' + !!this.userState.logintoken);
+    debugLog('Kursplattform: loggedin=' + this.userState.loggedin + ', logintoken vorhanden=' + !!this.userState.logintoken);
 
     if (!this.userState.loggedin) {
       await this.openBrowser(this.baseUrl + '/');
@@ -65,7 +66,7 @@ export class KursplattformService {
         errorMessage = data?.message || this.translate.instant('KURS.AUTO_LOGIN_FAILED');
       }
     } catch (err) {
-      console.log('Kursplattform: Ticket-Anfrage fehlgeschlagen', err);
+      debugLog('Kursplattform: Ticket-Anfrage fehlgeschlagen', err);
       errorMessage = this.translate.instant('KURS.UNREACHABLE');
     } finally {
       await loading.dismiss();

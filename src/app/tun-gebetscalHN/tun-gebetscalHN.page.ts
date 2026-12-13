@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 
 import { DomSanitizer } from "@angular/platform-browser";
 import { environment } from 'src/environments/environment';
+import { debugLog } from '../debug';
 
 @Component({
   selector: 'app-tun-gebetscal',
@@ -51,9 +52,9 @@ export class TunGebetscalPage implements OnInit {
 // Hide the loader if already created otherwise return error
 hideLoader() {
   this.loadingController.dismiss().then((res) => {
-    console.log('Loading dismissed!', res);
+    debugLog('Loading dismissed!', res);
   }).catch((error) => {
-    console.log('error', error);
+    debugLog('error', error);
   });
 
   }

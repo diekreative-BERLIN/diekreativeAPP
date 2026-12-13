@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Platform } from '@ionic/angular';
 import { DefaultSystemBrowserOptions, InAppBrowser } from '@capacitor/inappbrowser';
 import { KursplattformService } from '../connectors/kursplattform.service';
+import { debugLog } from '../debug';
 
 @Component({
   selector: 'app-grid-homescreen',
@@ -22,7 +23,7 @@ export class GridHomescreenComponent implements OnInit {
 
 
   ngOnInit() {
-    console.log('grid-homescreen.component.ts - ngoninit - set form');
+    debugLog('grid-homescreen.component.ts - ngoninit - set form');
     this.userState.homescreen.subscribe((form)=>{this.form=form});
   }
 

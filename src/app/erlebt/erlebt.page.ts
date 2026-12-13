@@ -24,10 +24,8 @@ export class ErlebtPage {
 
     
     //this.emailComposer.requestPermission().then(yesNo => {
-      //console.log('requestPermission');
       //if (this.email != null && this.email.length > 0) 
         //this.emailComposer.isAvailable().then((available: boolean) => {
-          //console.log('available='+available);
           //if (available) {
           if(this.inputErlebt && this.useErlebt && this.isChecked) {
             let email = {

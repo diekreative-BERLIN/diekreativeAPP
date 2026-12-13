@@ -5,6 +5,7 @@ import { UserstateService } from './userstate.service';
 import { CapacitorHttp } from '@capacitor/core';
 import { AlertController, LoadingController } from '@ionic/angular';
 import { StandortService, StandortId } from './standort.service';
+import { debugLog } from './debug';
 
 @Injectable({
   providedIn: 'root'
@@ -65,7 +66,7 @@ export class TueroeffnerService {
   /** Der Türserver (Schivelbeiner) braucht den Logintoken; ohne ihn antwortet er nur mit "null". */
   private async mitLoginToken(senden: () => Promise<any>) {
     if (!(await this.userstate.stelleLoginTokenSicher())) {
-      console.log("Türöffner: kein Logintoken vorhanden");
+      debugLog("Türöffner: kein Logintoken vorhanden");
       await this.zeigeFehler('DOOR.NO_TOKEN');
       return;
     }
@@ -84,7 +85,7 @@ export class TueroeffnerService {
   }
 
   private sendFrontDoor(){
-    console.log("open Frontdoor");
+    debugLog("open Frontdoor");
     const options = {
       url: environment.tueroeffnerurl,
       headers: {
@@ -96,10 +97,10 @@ export class TueroeffnerService {
       }
     };
     return CapacitorHttp.post(options).then((res)=>{
-      console.log("response frontdoor" + JSON.stringify(res));
+      debugLog("response frontdoor" + JSON.stringify(res));
       return this.pruefeAntwort(res);
     }).catch((err)=>{
-      console.log("error frontdoor " + JSON.stringify(err));
+      debugLog("error frontdoor " + JSON.stringify(err));
     });
   }
 
@@ -108,7 +109,7 @@ export class TueroeffnerService {
   }
 
   private sendSecondDoor(){
-    console.log("open Second Door");
+    debugLog("open Second Door");
     return CapacitorHttp.post({
       url:environment.tueroeffnerurl,
       data: {"usertoken":this.userstate.logintoken, "userid":""+this.userstate.personid,"doorid":"2"},
@@ -116,10 +117,10 @@ export class TueroeffnerService {
         'Content-Type': 'application/json',
         token:this.PRAY_API_SERVER_token}
       }).then((res)=>{
-        console.log("response second door " + JSON.stringify(res));
+        debugLog("response second door " + JSON.stringify(res));
         return this.pruefeAntwort(res);
       }).catch((err)=>{
-        console.log("error second door " + JSON.stringify(err));
+        debugLog("error second door " + JSON.stringify(err));
       });
   }
 
@@ -128,7 +129,6 @@ export class TueroeffnerService {
   }
 
   private sendHNDoor(doorid){
-    //console.log("open Door HohenN");
     /*
      "usertoken":this.userstate.logintoken, "userid":""+this.userstate.personid,"doorid":"2"
     */
@@ -143,9 +143,9 @@ export class TueroeffnerService {
       }
     };
     return CapacitorHttp.post(options).then((res)=>{
-      console.log("response frontdoor" + JSON.stringify(res));
+      debugLog("response frontdoor" + JSON.stringify(res));
     }).catch((err)=>{
-      console.log("error frontdoor " + JSON.stringify(err));
+      debugLog("error frontdoor " + JSON.stringify(err));
     });
   }
   

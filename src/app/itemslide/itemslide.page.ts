@@ -12,6 +12,7 @@ import {IonItemSliding} from '@ionic/angular'
 import { PopoverController } from '@ionic/angular';
 import { TunSwapPage } from '../tun-swap/tun-swap.page';
 import { TunReleasePage } from '../tun-release/tun-release.page';
+import { debugLog } from '../debug';
 
 @Component({
   selector: 'app-itemslide',
@@ -37,8 +38,8 @@ export class ItemslidePage implements OnInit {
     this.userfilter = encodeURI(this.userstate.shortusername);
     this.explicitusername = encodeURI(this.userstate.explicitusername);
     this.churchtools.getGebetsschichten(7300,this.userfilter,this.explicitusername).then((result)=>{
-      console.log('in Constructor Übersicht eigene Gebetsschichten');
-      console.log(result.data);
+      debugLog('in Constructor Übersicht eigene Gebetsschichten');
+      debugLog(result.data);
       this.items = result.data;
       this.initializing = false;
     });
@@ -47,7 +48,6 @@ export class ItemslidePage implements OnInit {
 
   ngOnInit() {
     this.initializing = true;
-    //console.log('itemslide - onInit');
   }
 
   async doRefresh(event) {
@@ -55,11 +55,11 @@ export class ItemslidePage implements OnInit {
       return;
     }
     if (event) {
-      console.log('re-read Gebetsschichten');
+      debugLog('re-read Gebetsschichten');
       
       this.churchtools.getGebetsschichten(7300,this.userfilter,this.explicitusername).then((result)=>{
-        console.log('Reload Übersicht eigene Gebetsschichten');
-        console.log(result.data);
+        debugLog('Reload Übersicht eigene Gebetsschichten');
+        debugLog(result.data);
         this.items = result.data;
         this.initializing = false;
       });
@@ -85,11 +85,11 @@ export class ItemslidePage implements OnInit {
   }
   
   swapItem(item,sessID,repeatID,startdate,enddate,format,person){
-    console.log("repeatid="+repeatID);
+    debugLog("repeatid="+repeatID);
     if(repeatID=="") {
       alert(this.translate.instant('TUN.CANT_SWAP', { format }))
     } else {
-      console.log('tausche Schicht mit ID='+sessID);
+      debugLog('tausche Schicht mit ID='+sessID);
       this.popover.create({component:TunSwapPage,
             componentProps: {
               sessID: sessID,
@@ -103,9 +103,9 @@ export class ItemslidePage implements OnInit {
             backdropDismiss:false,
             showBackdrop:false}).then((popoverElement)=>{
               popoverElement.onDidDismiss().then((ret)=>{
-                console.log(JSON.parse(JSON.stringify(ret)).data );
+                debugLog(JSON.parse(JSON.stringify(ret)).data );
                 if(JSON.parse( JSON.stringify(ret) ).data == "success" ) {
-                  console.log("Session getauscht -> entfernte Listeneintrag");
+                  debugLog("Session getauscht -> entfernte Listeneintrag");
                   this.removeItem(item);
                 }
               });
@@ -116,11 +116,11 @@ export class ItemslidePage implements OnInit {
 
 
   releaseItem(item,sessID,repeatID,startdate,enddate,format,person){
-    console.log("repeatid="+repeatID);
+    debugLog("repeatid="+repeatID);
     // auch Einzeltermine (z.B. schon einmal uebernommene Schichten) koennen freigegeben werden;
     // die API macht die Schicht dann in tun_springer wieder frei
     {
-      console.log('gib Schicht mit ID='+sessID+' frei!');
+      debugLog('gib Schicht mit ID='+sessID+' frei!');
       this.popover.create({component:TunReleasePage,
             componentProps: {
               sessID: sessID,
@@ -134,9 +134,9 @@ export class ItemslidePage implements OnInit {
             backdropDismiss:false,
             showBackdrop:false}).then((popoverElement)=>{
               popoverElement.onDidDismiss().then((ret)=>{
-                console.log(JSON.parse(JSON.stringify(ret)).data );
+                debugLog(JSON.parse(JSON.stringify(ret)).data );
                 if(JSON.parse( JSON.stringify(ret) ).data == "success" ) {
-                  console.log("Session geloescht -> entfernte Listeneintrag");
+                  debugLog("Session geloescht -> entfernte Listeneintrag");
                   this.removeItem(item);
                 }
               });

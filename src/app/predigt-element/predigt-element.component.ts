@@ -18,6 +18,7 @@ import { Share } from '@capacitor/share';
 import { FileOpener } from '@capacitor-community/file-opener';
 import { DefaultSystemBrowserOptions, InAppBrowser } from '@capacitor/inappbrowser';
 import { Capacitor } from '@capacitor/core';
+import { debugLog } from '../debug';
 
 const MEDIA_FOLDER_NAME = 'temp_files';
 
@@ -76,9 +77,9 @@ export class PredigtElementComponent {
       backdropDismiss: false,
       showBackdrop: false}).then((popoverElement)=>{
         popoverElement.onDidDismiss().then((ret)=>{
-          console.log(JSON.parse(JSON.stringify(ret)).data );
+          debugLog(JSON.parse(JSON.stringify(ret)).data );
           if(JSON.parse( JSON.stringify(ret) ).data == "close" ) {
-            console.log("Player geschlossen");
+            debugLog("Player geschlossen");
           }
         });
         popoverElement.present();
@@ -113,13 +114,13 @@ export class PredigtElementComponent {
 
   //Open mp3 file (local or online) in sermon player
   async openPlayer(sermonTitle,sermonURL){
-    console.log('openPlayer: '+sermonURL, this.sermonlocal);
+    debugLog('openPlayer: '+sermonURL, this.sermonlocal);
     if (this.sermonlocal) {
       let fileName = sermonURL.substr(sermonURL.lastIndexOf('/') + 1);
       const sermonFile = sermonURL;
       let sermonFileURL = Capacitor.convertFileSrc((await Filesystem.getUri({directory: Directory.Data, path: MEDIA_FOLDER_NAME + '/' + fileName})).uri);
-      console.log('sermon file: '+sermonFile);
-      console.log('sermon FileURL: '+sermonFileURL);
+      debugLog('sermon file: '+sermonFile);
+      debugLog('sermon FileURL: '+sermonFileURL);
       this.popoverPlay(sermonTitle,sermonFileURL,sermonFile);
     } else {
       //let sermonFile = sermonURL;
@@ -139,7 +140,7 @@ export class PredigtElementComponent {
       url:url
     }
     await Share.share(options);
-    console.log('share subject='+subject+'  url='+predigturl+'   und msg='+message);
+    debugLog('share subject='+subject+'  url='+predigturl+'   und msg='+message);
   }
 
   //display Skript with fileopener
@@ -147,8 +148,8 @@ export class PredigtElementComponent {
     await FileOpener
         .open({filePath:skript,
                contentType: "application/pdf"})
-        .then(() => console.log("File is opened"))
-        .catch(e => console.log("Error opening file", e));
+        .then(() => debugLog("File is opened"))
+        .catch(e => debugLog("Error opening file", e));
   }
 
   //open pdf skript either with fileopener (if pdf is local) or with InAppBrowser (online)
@@ -157,10 +158,10 @@ export class PredigtElementComponent {
       this.platform.ready().then(async () => {
         if (this.sermonlocal) {
           skript = await Filesystem.getUri({directory: Directory.Data, path: MEDIA_FOLDER_NAME + '/' + skript.split('/').pop()});
-          console.log('open pdf: ',skript);
+          debugLog('open pdf: ',skript);
           await this.showLocalScript(skript.uri); 
         } else {
-          console.log('open pdf: ',skript);
+          debugLog('open pdf: ',skript);
           await InAppBrowser.openInSystemBrowser({url:skript,options:DefaultSystemBrowserOptions});
         }
       });
@@ -179,7 +180,6 @@ export class PredigtElementComponent {
   async saveSermon(mp3link,skript) {
     let url = encodeURI(mp3link);
     let fileName = mp3link.substr(mp3link.lastIndexOf('/') + 1);
-    //console.log('sichere Predigt Datei '+fileName+' von '+mp3link+' und skript '+skript);
     //20230521 fuer Android dataDirectory statt documentsDirectory (ergibt null)
 
     this.download_in_progress = true;
@@ -198,10 +198,10 @@ export class PredigtElementComponent {
         directory: Directory.Data, 
         path: MEDIA_FOLDER_NAME + '/' + skript.split('/').pop()}
       ).then((entry) => {
-        console.log('skript downloaded!: ' + entry.path);
+        debugLog('skript downloaded!: ' + entry.path);
       }, (error) => {  
         //here logging our error its easier to find out what type of error occured.  
-        console.log('download failed: ' + error);  
+        debugLog('download failed: ' + error);  
       });
     }
     //here initializing object
@@ -227,30 +227,28 @@ export class PredigtElementComponent {
         //window.location.reload(); //refresh view
         this.sermonlocal = true;
         this.predigt.enclosure[0].$.url = entry.path;
-        //console.log('predigt Info vorhanden..:');
-        //console.log(this.predigt);
         this.addEpisode2localDB(this.predigt);
         //this.userState.saveLocalSermons(this.predigt);
         await this.userState.saveLocalSermons();
     }, (error) => {  
         //here logging our error its easier to find out what type of error occured.  
-        console.log('download failed: ' + error);  
+        debugLog('download failed: ' + error);  
     });
   }
 
   //delete Sermon from filesystem and from localFiles Array
   freeUpSermon(mp3name,skript) {
     let fname = mp3name.split('/').pop();
-    console.log('remove '+fname+'  (mp3name='+mp3name+')');
+    debugLog('remove '+fname+'  (mp3name='+mp3name+')');
 
     if (skript != "") {
       Filesystem.deleteFile({
         directory: Directory.Data,
         path: MEDIA_FOLDER_NAME + '/' + skript.split('/').pop()
       }).then(() => {
-        console.log('skript deleted?');
+        debugLog('skript deleted?');
       }, (error) => {
-        console.log('error deleting: '+error);
+        debugLog('error deleting: '+error);
       });
     }
 
@@ -258,21 +256,19 @@ export class PredigtElementComponent {
       directory: Directory.Data,
       path: MEDIA_FOLDER_NAME + '/' + fname
     }).then(() => {
-      console.log('file ' + MEDIA_FOLDER_NAME, fname+' deleted?');
+      debugLog('file ' + MEDIA_FOLDER_NAME, fname+' deleted?');
       this.sermonlocal = false;
       //
       this.userState.removeLocalSermon(mp3name);
       //
       this.userState.saveLocalSermons();
     }, (error) => {
-      console.log('error deleting: '+error);
+      debugLog('error deleting: '+error);
     });
   }
 
   //add a new episode to local db
   addEpisode2localDB(predigt) {
-    //console.log('add episode to local DB');
-    //console.log(predigt);
     this.userState.addLocalSermon(predigt);
   }
 

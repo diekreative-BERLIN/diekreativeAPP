@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Geolocation } from '@capacitor/geolocation';
 import { CapacitorHttp } from '@capacitor/core';
 import { environment } from 'src/environments/environment';
+import { debugLog } from './debug';
 
 export type StandortId = 'schivelbeiner' | 'hohenneuendorf';
 
@@ -134,7 +135,7 @@ export class StandortService {
       };
       this.letztePosition = position;
     } catch (err) {
-      console.log('Standort konnte nicht ermittelt werden ' + JSON.stringify(err));
+      debugLog('Standort konnte nicht ermittelt werden ' + JSON.stringify(err));
       return { erlaubt: false, grund: this.hinweisOhneOrtung(id) };
     }
 
@@ -175,7 +176,7 @@ export class StandortService {
       ]);
       return !!eigeneIP && [...festeIPs, ...hostIPs].includes(eigeneIP);
     } catch (err) {
-      console.log('WLAN-Standortprüfung fehlgeschlagen ' + JSON.stringify(err));
+      debugLog('WLAN-Standortprüfung fehlgeschlagen ' + JSON.stringify(err));
       return false;
     }
   }

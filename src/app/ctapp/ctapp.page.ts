@@ -4,6 +4,7 @@ import { DefaultSystemBrowserOptions, InAppBrowser } from '@capacitor/inappbrows
 import { Router } from '@angular/router';
 import { ChurchapiService } from '../connectors/churchapi.service';
 import { UserstateService } from '../userstate.service';
+import { debugLog } from '../debug';
 
 @Component({
   selector: 'app-ctapp',
@@ -34,15 +35,15 @@ export class CtappPage implements OnInit {
     let personid = this.userState.personid;
     return this.churchtools.getLoginString(personid).then((res)=>{
       
-      console.log(res.data);
+      debugLog(res.data);
       this.loginstring = (res.data).loginString;
-      console.log("nun, loginstr="+this.loginstring);
+      debugLog("nun, loginstr="+this.loginstring);
 
       //let url = "churchtools://login?instanceurl=<churchtoolsurl>/&loginstring=..."
       let url = "churchtools://login?instanceurl="+this.churchtools.DK_API_SERVER+"/&loginstring="+this.loginstring+"&personid="+personid;
       
-      console.log("CT App oeffnen mit:");
-      console.log(url);
+      debugLog("CT App oeffnen mit:");
+      debugLog(url);
 
       window.open(url);  //TODO Marc 26.05.
    

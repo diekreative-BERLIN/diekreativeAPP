@@ -3,6 +3,7 @@ import { LoginModalPage } from '../login-modal/login-modal.page';
 import { ModalController } from '@ionic/angular';
 import { HttpClient } from "@angular/common/http";
 import { UserstateService } from '../userstate.service';
+import { debugLog } from '../debug';
 
 
 @Component({
@@ -23,7 +24,7 @@ export class Tab1Page {
       component: LoginModalPage,
       //cssClass: 'login-modal-class'
     });
-    console.log("try presentiung modal");
+    debugLog("try presentiung modal");
     return await modal.present();
   }
 

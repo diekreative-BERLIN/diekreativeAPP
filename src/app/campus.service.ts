@@ -5,6 +5,7 @@ import { CapacitorHttp } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import { BehaviorSubject } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { debugLog } from './debug';
 
 /** Angaben für die Anfahrt-Seite (Block "Gottesdienst"). */
 export interface CampusAnfahrt {
@@ -168,7 +169,7 @@ export class CampusService {
       const id = this.parseJson(res.data)?.data?.campusId;
       return res.status === 200 && id != null ? Number(id) : null;
     } catch (err) {
-      console.log('Fehler beim Laden des Standorts der Person ' + JSON.stringify(err));
+      debugLog('Fehler beim Laden des Standorts der Person ' + JSON.stringify(err));
       return null;
     }
   }
@@ -180,7 +181,7 @@ export class CampusService {
   public async uebernehmeCampusDerPerson(campusId: unknown): Promise<void> {
     const id = Number(campusId);
     if (campusId == null || campusId === '' || !Number.isFinite(id)) {
-      console.log('Person hat keinen Standort hinterlegt, Auswahl bleibt unverändert');
+      debugLog('Person hat keinen Standort hinterlegt, Auswahl bleibt unverändert');
       return;
     }
     await this.setzeCampus(id);
@@ -228,7 +229,7 @@ export class CampusService {
       return HAUPT_CAMPUS_ID;
     }
     if (!this.findeCampus(id)) {
-      console.log('Unbekannter Standort ' + id + ' – es gelten alle Standorte');
+      debugLog('Unbekannter Standort ' + id + ' – es gelten alle Standorte');
       return null;
     }
     return id;
@@ -251,7 +252,7 @@ export class CampusService {
         await Preferences.remove({ key });
       }
     } catch (err) {
-      console.log('Fehler beim Lesen der Standort-Einstellungen ' + JSON.stringify(err));
+      debugLog('Fehler beim Lesen der Standort-Einstellungen ' + JSON.stringify(err));
     }
   }
 

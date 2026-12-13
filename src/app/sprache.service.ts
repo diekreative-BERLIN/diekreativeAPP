@@ -8,6 +8,7 @@ import { BehaviorSubject, Observable, of } from 'rxjs';
 
 import de from './i18n/de.json';
 import en from './i18n/en.json';
+import { debugLog } from './debug';
 
 export type Sprache = 'de' | 'en';
 /** 'auto' = Sprache des Geräts verwenden */
@@ -50,7 +51,7 @@ export class SpracheService {
     try {
       gespeichert = (await Preferences.get({ key: PREF_KEY })).value;
     } catch (err) {
-      console.log('Sprache: Einstellung konnte nicht gelesen werden', err);
+      debugLog('Sprache: Einstellung konnte nicht gelesen werden', err);
     }
     const wahl: SprachWahl = (gespeichert === 'de' || gespeichert === 'en') ? gespeichert : 'auto';
     this.wahl.next(wahl);

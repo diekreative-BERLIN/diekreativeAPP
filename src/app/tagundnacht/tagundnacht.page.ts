@@ -11,6 +11,7 @@ import { Network } from '@capacitor/network';
 import { interval } from 'rxjs';
 import { ViewDidEnter, ViewDidLeave } from '@ionic/angular';
 import { Subscription } from 'rxjs';
+import { debugLog } from '../debug';
 
 
 @Component({
@@ -37,7 +38,7 @@ export class TagundnachtPage implements ViewDidEnter, ViewDidLeave{
     this.items= [];
     /*
       this.churchtools.getGebetsschichten(5).then((result)=>{
-        console.log(JSON.stringify(result.data));
+        debugLog(JSON.stringify(result.data));
         this.items = JSON.parse(result.data);
         })
       this.churchtools.getTopicWeek().then((result)=>{
@@ -84,7 +85,7 @@ export class TagundnachtPage implements ViewDidEnter, ViewDidLeave{
     if(!this.userState.isOnline){
       return;
     }
-    const logError = (e: any) => console.log('TagUndNacht laden fehlgeschlagen', e);
+    const logError = (e: any) => debugLog('TagUndNacht laden fehlgeschlagen', e);
     await Promise.all([
       this.churchtools.getGebetsschichten(5,null,'').then((result)=>{
         // CapacitorHttp liefert je nach Content-Type schon ein Objekt oder noch einen String

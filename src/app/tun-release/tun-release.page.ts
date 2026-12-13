@@ -2,6 +2,7 @@ import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { ChurchapiService } from '../connectors/churchapi.service';
 //popover
 import {PopoverController} from '@ionic/angular';
+import { debugLog } from '../debug';
 
 @Component({
   selector: 'app-tun-release',
@@ -24,17 +25,17 @@ export class TunReleasePage implements OnInit {
   }
 
   ConfirmPopover() {
-    console.log("ok, ausführen, gib SessionID "+this.sessID+" frei!");
+    debugLog("ok, ausführen, gib SessionID "+this.sessID+" frei!");
     //fuehre Freigabebefehl aus
     let oldentry = "("+this.oldformat+") "+this.oldperson;
     let ret=this.churchtools.releaseSession(this.sessID,this.startdate,this.enddate,oldentry);
-    console.log("Session freigegeben. Ret="+JSON.stringify(ret));
+    debugLog("Session freigegeben. Ret="+JSON.stringify(ret));
     this.popover.dismiss("success");
   }
 
   ClosePopover()
    {
-      console.log("abbruch");
+      debugLog("abbruch");
       this.popover.dismiss("abort");
    }
 

@@ -2,6 +2,7 @@ import { Component, ElementRef, OnInit, ViewChild, ViewEncapsulation } from '@an
 
 import {PopoverController} from '@ionic/angular';
 import { AudioService } from './audio.service';
+import { debugLog } from '../debug';
 //import { Directory, Filesystem } from '@capacitor/filesystem';
 //import { Capacitor } from '@capacitor/core';
 //import { MediaSession } from '@jofr/capacitor-media-session'
@@ -47,13 +48,13 @@ export class SermonplayerPage implements OnInit {
   ionViewDidEnter() {
     this.audio = this.audioRef.nativeElement;
     this.metaaudio = this.metaaudioRef.nativeElement;
-    console.log('(1) AUDIO: Enter!');
+    debugLog('(1) AUDIO: Enter!');
     if(!this.audioService.getPlayingSermonURL()){
-      console.log('(1a)');
+      debugLog('(1a)');
       this.audio.src = this.sermonURL;
       this.audio.load();
     } else {
-      console.log('(1b)');
+      debugLog('(1b)');
       if(this.audioService.getPlayingSermonURL() === this.sermonURL) {
         this.audio = this.audioService.audio;
         this.sermonImageURL = this.audioService.sermonImageURL;
@@ -103,14 +104,13 @@ export class SermonplayerPage implements OnInit {
     this.audioService.loadAudio(this.sermonURL,this.sermonTitle, this.sermonFile );
     this.audio = this.audioService.audio;
     this.isLoaded = true;
-    console.log('(B) AUDIO: audio load');
+    debugLog('(B) AUDIO: audio load');
     this.audioService.audio.ontimeupdate = (ev) => {
-      console.log("ev",ev);
+      debugLog("ev",ev);
       this.current = ev.timeStamp;
       // update position for display
     }
     // this.audioService.audio.ondurationchange = (ev) => {
-    //     console.log("ev2",ev);
     //   this.duration = this.audio.duration;
     // }
     this.audioService.play();
@@ -120,14 +120,12 @@ export class SermonplayerPage implements OnInit {
 
   
   // extractMetadataImage() {
-  //   console.log('Extracting metadata image from MP3...', this.sermonURL);
   //   jsmediatags.read(this.sermonURL, {
   //     onSuccess: (tag) => {
   //       const picture = tag.tags.picture;
   //       if (picture) {
   //         const base64String = this.arrayBufferToBase64(picture.data);
   //         this.sermonImageURL = `data:${picture.format};base64,${base64String}`;
-  //         console.log('Extracted metadata image:', this.sermonImageURL);
 
   //         // Set media metadata with the extracted image
   //         this.setMediaMetadata();

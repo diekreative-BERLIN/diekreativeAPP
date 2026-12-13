@@ -10,6 +10,7 @@ import { UserstateService } from '../userstate.service';
 import { DomSanitizer} from '@angular/platform-browser';
 import { DefaultSystemBrowserOptions, DefaultWebViewOptions, InAppBrowser } from '@capacitor/inappbrowser';
 import { environment } from 'src/environments/environment';
+import { debugLog } from '../debug';
 
 @Component({
   selector: 'app-lifegroups',
@@ -65,9 +66,9 @@ export class LifegroupsPage implements OnInit {
   onIframeClick() {
     if(this.AppPlatform=="iOS") {
       this.clickCount = this.clickCount+1;
-      console.log('click count @ onIfrClick: '+this.clickCount);
+      debugLog('click count @ onIfrClick: '+this.clickCount);
       if (this.clickCount==1) {
-        console.log('iframe wurde geklickt!');
+        debugLog('iframe wurde geklickt!');
         //this.showConfirm();
         this.openSafari();
       }

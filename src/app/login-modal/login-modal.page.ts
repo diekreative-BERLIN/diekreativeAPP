@@ -3,6 +3,7 @@ import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { ChurchapiService } from '../connectors/churchapi.service'
 import { UserstateService } from '../userstate.service';
+import { debugLog } from '../debug';
 
 @Component({
   selector: 'app-login-modal',
@@ -33,19 +34,18 @@ export class LoginModalPage implements OnInit {
   }
 
   login(){
-    console.log('  in login-modal.page > login()')
+    debugLog('  in login-modal.page > login()')
     this.churchapiService.login(this.username,this.password).then((res)=>{
-      console.log("Ergebnis: "+JSON.stringify(res));
-      console.log("login status: "+  JSON.stringify(res.status)) ;
+      debugLog("Ergebnis: "+JSON.stringify(res));
+      debugLog("login status: "+  JSON.stringify(res.status)) ;
       if (JSON.stringify(res.status) == "200") {
-        //console.log("person ID: "+  JSON.stringify(res.data.data.personId)) ;
         this.userService.userLoginSuccessful(JSON.stringify(res.data.data.personId),this.username,this.password);
         this.dismiss();
       } else {
         alert(this.translate.instant('LOGIN.INVALID'))
       }
     }).catch((err)=>{
-      console.log("error here: "+JSON.stringify(err));
+      debugLog("error here: "+JSON.stringify(err));
       alert(this.translate.instant('LOGIN.INVALID'))
     })
   }

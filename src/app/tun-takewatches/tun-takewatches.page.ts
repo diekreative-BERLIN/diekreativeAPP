@@ -9,6 +9,7 @@ import {IonItemSliding} from '@ionic/angular'
 //modal popover
 import { PopoverController } from '@ionic/angular';
 import { TunTakeoverPage } from '../tun-takeover/tun-takeover.page';
+import { debugLog } from '../debug';
 
 @Component({
   selector: 'app-tun-takewatches',
@@ -27,9 +28,7 @@ export class TunTakewatchesPage {
   ) {  }
 
   ionViewWillEnter(){
-    //console.log('about to enter Takewatches');
     this.churchtools.getFreieSchichten().then((result)=>{
-//      console.log(result.data);
       this.items = result.data;
     });
   }
@@ -43,7 +42,7 @@ export class TunTakewatchesPage {
   }
 
   takeItem(item,sessID){
-    console.log('uebernimm Schicht mit ID='+sessID);
+    debugLog('uebernimm Schicht mit ID='+sessID);
     this.popover.create({component:TunTakeoverPage,
           componentProps: {
             sessID: sessID
@@ -52,9 +51,9 @@ export class TunTakewatchesPage {
           backdropDismiss:false,
           showBackdrop:false}).then((popoverElement)=>{
             popoverElement.onDidDismiss().then((ret)=>{
-              console.log(JSON.parse(JSON.stringify(ret)).data );
+              debugLog(JSON.parse(JSON.stringify(ret)).data );
               if(JSON.parse( JSON.stringify(ret) ).data == "success" ) {
-                console.log("Session getauscht -> entfernte Listeneintrag");
+                debugLog("Session getauscht -> entfernte Listeneintrag");
                 this.removeItem(item);
               }
             });
@@ -75,10 +74,9 @@ export class TunTakewatchesPage {
       return;
     }
     if (event) {
-      console.log('re-read freie Schichten');
+      debugLog('re-read freie Schichten');
       
       this.churchtools.getFreieSchichten().then((result)=>{
-        //console.log(JSON.stringify(result.data));
         this.items = JSON.parse(result.data);
       });
 

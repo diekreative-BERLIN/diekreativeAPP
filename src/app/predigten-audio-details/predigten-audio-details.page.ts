@@ -1,5 +1,6 @@
 import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { Router, Navigation } from '@angular/router';
+import { debugLog } from '../debug';
 
 @Component({
   selector: 'app-predigten-audio-details',
@@ -12,7 +13,7 @@ export class PredigtenAudioDetailsPage implements OnInit {
   title;
   description;
   constructor(private router: Router) { 
-    console.log("state data" + JSON.stringify(window.history.state.data.predigt.enclosure[0].$.url));
+    debugLog("state data" + JSON.stringify(window.history.state.data.predigt.enclosure[0].$.url));
     this.predigtUrl = window.history.state.data.predigt.enclosure[0].$.url;
     this.title = window.history.state.data.predigt.title;
     this.description = window.history.state.data.predigt.description
